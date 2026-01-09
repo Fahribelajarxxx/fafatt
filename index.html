@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Catatan Jualan - Fahri Ubani</title>
+    <!-- Font Lucu -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B6B; /* Merah Jambu */
+            --secondary: #4ECDC4; /* Tosca */
+            --accent: #FFE66D; /* Kuning */
+            --dark: #2F2E41;
+            --light: #F7FFF7;
+            --bg-color: #f0f3f6;
+            --card-bg: #ffffff;
+            --success: #95E1D3;
+            --danger: #F38181;
+            --shadow: 0 8px 15px rgba(0,0,0,0.08);
+            --shadow-hover: 0 12px 20px rgba(0,0,0,0.12);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--dark);
+            margin: 0;
+            padding-bottom: 90px; /* Space for FAB */
+        }
+
+        /* --- HEADER LUCU --- */
+        header {
+            background: linear-gradient(135deg, var(--primary), #FF8E8E);
+            padding: 30px 20px 60px;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .avatar-circle {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border: 4px solid var(--accent);
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: 0.5px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        /* --- DASHBOARD STATS --- */
+        .stats-card {
+            background: var(--card-bg);
+            margin: -40px 20px 20px;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #888;
+            font-weight: 600;
+        }
+
+        /* --- LIST PESANAN --- */
+        .container {
+            padding: 0 20px;
+        }
+
+        .order-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+            border-left: 5px solid #ddd;
+        }
+
+        .order-card:active { transform: scale(0.98); }
+
+        .order-card.status-pending { border-left-color: var(--accent); } /* Menunggu */
+        .order-card.status-shipped { border-left-color: #6c5ce7; } /* Dikirim */
+        .order-card.status-completed { border-left-color: var(--success); } /* Selesai */
+        .order-card.status-cancelled { border-left-color: var(--danger); } /* Batal */
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .buyer-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-pending { background: #FFF3CD; color: #856404; }
+        .badge-shipped { background: #E0E7FF; color: #4338CA; }
+        .badge-completed { background: #D1FAE5; color: #065F46; }
+        .badge-cancelled { background: #FEE2E2; color: #991B1B; }
+
+        .order-detail {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .price-tag {
+            font-family: 'Fredoka One', cursive;
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-top: 10px;
+            display: block;
+        }
+
+        .card-actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        /* --- TOMBOL LUCU --- */
+        .btn {
+            border: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Quicksand', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn:active { transform: translateY(2px); box-shadow: none !important; }
+
+        .btn-action {
+            background: #f0f0f0;
+            color: #555;
+            box-shadow: 0 3px 0 #ccc;
+        }
+
+        .btn-done { background: var(--success); color: #fff; box-shadow: 0 3px 0 #7bcbb9; }
+        .btn-ship { background: #6c5ce7; color: #fff; box-shadow: 0 3px 0 #5649c0; }
+        .btn-del { background: var(--danger); color: #fff; box-shadow: 0 3px 0 #d16b6b; }
+
+        /* --- FAB (TAMBAH) --- */
+        .fab {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 65px;
+            height: 65px;
+            background: var(--secondary);
+            border-radius: 50%;
+            box-shadow: 0 6px 20px rgba(78, 205, 196, 0.4);
+            border: none;
+            color: white;
+            font-size: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+            transition: transform 0.2s;
+        }
+
+        .fab:hover { transform: rotate(90deg) scale(1.1); }
+        .fab:active { transform: rotate(90deg) scale(0.95); }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.open { display: flex; animation: fadeIn 0.3s; }
+
+        .modal {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popUp { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal h2 { font-family: 'Fredoka One', cursive; text-align: center; color: var(--primary); margin-top: 0; }
+
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; color: #555; }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus { border-color: var(--secondary); outline: none; }
+
+        .btn-block { width: 100%; padding: 14px; font-size: 1rem; margin-top: 10px; justify-content: center; }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 0 #e05555; }
+        .btn-secondary { background: #eee; color: #555; margin-top: 10px; box-shadow: 0 4px 0 #ddd; }
+
+        /* --- CONFETTI CANVAS --- */
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Empty State */
+        .empty-msg {
+            text-align: center;
+            color: #aaa;
+            margin-top: 50px;
+            padding: 20px;
+        }
+        .empty-icon { font-size: 60px; display: block; margin-bottom: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="avatar-circle">👨‍💼</div>
+        <h1>Catatan Pembeli</h1>
+        <div class="subtitle">Oleh Fahri Ubani</div>
+    </header>
+
+    <!-- Stats -->
+    <div class="stats-card">
+        <div class="stat-item">
+            <div class="stat-value" id="total-orders">0</div>
+            <div class="stat-label">Total Pesanan</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="total-income">Rp 0</div>
+            <div class="stat-label">Cuan Masuk ✨</div>
+        </div>
+    </div>
+
+    <!-- List Area -->
+    <div class="container" id="order-list">
+        <!-- Javascript will inject orders here -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="empty-msg" style="display:none;">
+        <span class="empty-icon">📝</span>
+        <p>Belum ada catatan penjualan hari ini.<br>Tambahkan sekarang ya!</p>
+    </div>
+
+    <!-- FAB Button -->
+    <button class="fab" onclick="openModal()">+</button>
+
+    <!-- Form Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h2>🛒 Pesanan Baru</h2>
+            <form id="orderForm">
+                <div class="input-group">
+                    <label>Nama Pembeli</label>
+                    <input type="text" id="inputName" placeholder="Contoh: Bu Siti" required>
+                </div>
+                <div class="input-group">
+                    <label>Barang / Produk</label>
+                    <input type="text" id="inputItem" placeholder="Contoh: Keripik Pisang 1kg" required>
+                </div>
+                <div class="input-group">
+                    <label>Harga Jual (Rp)</label>
+                    <input type="number" id="inputPrice" placeholder="0" required>
+                </div>
+                <div class="input-group">
+                    <label>Status</label>
+                    <select id="inputStatus">
+                        <option value="pending">🕐 Menunggu (Belum Bayar)</option>
+                        <option value="shipped">🚚 Dikirim</option>
+                        <option value="completed">✅ Selesai (Lunas)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Simpan Catatan</button>
+                <button type="button" class="btn btn-secondary btn-block" onclick="closeModal()">Batal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Canvas for Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+        // --- DATA & STATE ---
+        let orders = JSON.parse(localStorage.getItem('fahriOrders')) || [];
+
+        // --- DOM ELEMENTS ---
+        const orderListEl = document.getElementById('order-list');
+        const emptyStateEl = document.getElementById('empty-state');
+        const modal = document.getElementById('modal');
+        const totalOrdersEl = document.getElementById('total-orders');
+        const totalIncomeEl = document.getElementById('total-income');
+
+        // --- CORE FUNCTIONS ---
+        function init() {
+            renderOrders();
+            updateStats();
+        }
+
+        function saveOrders() {
+            localStorage.setItem('fahriOrders', JSON.stringify(orders));
+            renderOrders();
+            updateStats();
+        }
+
+        function formatRupiah(number) {
+            return new Intl.NumberFormat("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                minimumFractionDigits: 0
+            }).format(number);
+        }
+
+        // --- RENDER UI ---
+        function renderOrders() {
+            orderListEl.innerHTML = '';
+            
+            if (orders.length === 0) {
+                emptyStateEl.style.display = 'block';
+                return;
+            }
+            emptyStateEl.style.display = 'none';
+
+            // Sort: Pending & Shipped first, then Completed, then Cancelled
+            const statusPriority = { 'pending': 1, 'shipped': 2, 'completed': 3, 'cancelled': 4 };
+            orders.sort((a, b) => statusPriority[a.status] - statusPriority[b.status] || b.id - a.id);
+
+            orders.forEach(order => {
+                const card = document.createElement('div');
+                card.className = `order-card status-${order.status}`;
+                
+                // Logic Tampilan Tombol sesuai Status
+                let actionButtons = '';
+                if (order.status === 'pending') {
+                    actionButtons = `
+                        <button class="btn btn-ship" onclick="updateStatus(${order.id}, 'shipped')">🚚 Kirim</button>
+                        <button class="btn btn-done" onclick="updateStatus(${order.id}, 'completed')">✅ Lunas</button>
+                        <button class="btn btn-del" onclick="deleteOrder(${order.id})">🗑️</button>
+                    `;
+                } else if (order.status === 'shipped') {
+                    actionButtons = `
+                        <button class="btn btn-done" onclick="updateStatus(${order.id}, 'completed')">✅ Selesai</button>
+                        <button class="btn btn-del" onclick="deleteOrder(${order.id})">🗑️</button>
+                    `;
+                } else if (order.status === 'completed') {
+                    actionButtons = `
+                        <button class="btn btn-action" onclick="updateStatus(${order.id}, 'pending')">↩️ Kembali</button>
+                        <button class="btn btn-del" onclick="deleteOrder(${order.id})">🗑️</button>
+                    `;
+                } else {
+                    // Cancelled
+                    actionButtons = `<button class="btn btn-action" onclick="deleteOrder(${order.id})">Hapus Data</button>`;
+                }
+
+                const badgeLabels = {
+                    'pending': { text: 'Menunggu', class: 'badge-pending' },
+                    'shipped': { text: 'Dikirim', class: 'badge-shipped' },
+                    'completed': { text: 'Selesai', class: 'badge-completed' },
+                    'cancelled': { text: 'Batal', class: 'badge-cancelled' }
+                };
+
+                const badge = badgeLabels[order.status];
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="buyer-name">${order.name}</div>
+                        <span class="badge ${badge.class}">${badge.text}</span>
+                    </div>
+                    <div class="order-detail">📦 ${order.item}</div>
+                    <div class="order-detail">📅 ${new Date(order.id).toLocaleDateString('id-ID')}</div>
+                    <div class="price-tag">${formatRupiah(order.price)}</div>
+                    <div class="card-actions">
+                        ${actionButtons}
+                    </div>
+                `;
+                orderListEl.appendChild(card);
+            });
+        }
+
+        function updateStats() {
+            totalOrdersEl.textContent = orders.length;
+            
+            // Hitung total income hanya dari status COMPLETED
+            const income = orders
+                .filter(o => o.status === 'completed')
+                .reduce((sum, order) => sum + Number(order.price), 0);
+            
+            totalIncomeEl.textContent = formatRupiah(income);
+        }
+
+        // --- ACTIONS ---
+        document.getElementById('orderForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('inputName').value;
+            const item = document.getElementById('inputItem').value;
+            const price = document.getElementById('inputPrice').value;
+            const status = document.getElementById('inputStatus').value;
+
+            const newOrder = {
+                id: Date.now(),
+                name,
+                item,
+                price,
+                status
+            };
+
+            orders.unshift(newOrder);
+            saveOrders();
+            closeModal();
+            showToast("Catatan tersimpan! 🎉");
+            e.target.reset();
+        });
+
+        window.updateStatus = function(id, newStatus) {
+            const order = orders.find(o => o.id === id);
+            if (order) {
+                // Jika status berubah jadi completed, trigger confetti
+                if (newStatus === 'completed' && order.status !== 'completed') {
+                    fireConfetti();
+                    showToast("Uang cair! 💸💸💸");
+                }
+                order.status = newStatus;
+                saveOrders();
+            }
+        };
+
+        window.deleteOrder = function(id) {
+            if (confirm('Hapus catatan ini?')) {
+                orders = orders.filter(o => o.id !== id);
+                saveOrders();
+                showToast("Data terhapus 🗑️");
+            }
+        };
+
+        // --- MODAL UTILS ---
+        window.openModal = function() {
+            modal.classList.add('open');
+            document.getElementById('inputName').focus();
+        };
+        window.closeModal = function() {
+            modal.classList.remove('open');
+        };
+        // Close modal when clicking outside
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // --- TOAST NOTIFICATION (Simple Alert Replacement) ---
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+                background: rgba(47, 46, 65, 0.9); color: white; padding: 12px 24px;
+                border-radius: 50px; font-size: 0.9rem; z-index: 300;
+                animation: fadeUp 0.3s forwards; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            `;
+            document.body.appendChild(toast);
+            
+            // Animation keyframes injection
+            if (!document.getElementById('toast-style')) {
+                const style = document.createElement('style');
+                style.id = 'toast-style';
+                style.innerHTML = `@keyframes fadeUp { from {opacity:0; bottom:80px;} to {opacity:1; bottom:100px;} }`;
+                document.head.appendChild(style);
+            }
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- CONFETTI EFFECT (Canvas) ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particles = [];
+
+        function fireConfetti() {
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    x: window.innerWidth / 2,
+                    y: window.innerHeight / 2,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 5 + 5,
+                    color: ['#FF6B6B', '#4ECDC4', '#FFE66D', '#FF9F43'][Math.floor(Math.random() * 4)],
+                    vx: (Math.random() - 0.5) * 20,
+                    vy: (Math.random() - 1) * 20 - 5,
+                    grav: 0.5
+                });
+            }
+            requestAnimationFrame(updateConfetti);
+        }
+
+        function updateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.grav;
+                p.vx *= 0.95; // friction
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.w, p.h);
+                
+                // Remove if off screen
+                if (p.y > canvas.height) particles.splice(i, 1);
+            });
+            if (particles.length > 0) requestAnimationFrame(updateConfetti);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Start
+        init();
+
+    </script>
+</body>
+</html>
